@@ -55,22 +55,33 @@ def fact(predicate, args, degree):
 @cli.command()
 @click.option('--max-iter', '-m', default=100)
 @click.option('--incremental', '-i', is_flag=True, help='Only output new facts')
-def infer(max_iter, incremental):
-    """Run inference on stdin KB, output to stdout."""
-    kb = FuzzyInfer()
-    stream = JSONLStream(sys.stdin)
-
-    # Load KB from stdin
+@click.option('--kb', type=click.Path(exists=True), help='KB file path (default: stdin)')
+def infer(max_iter, incremental, kb):
+    """Run inference on KB (from file or stdin), output to stdout."""
+    kb_engine = FuzzyInfer()
     initial_facts = set()
-    for obj in stream.parse():
-        if isinstance(obj, Fact):
-            kb.add_fact(obj)
-            initial_facts.add(obj)
-        elif isinstance(obj, Rule):
-            kb.add_rule(obj)
+
+    # Read from file or stdin and load KB
+    if kb:
+        with open(kb) as f:
+            stream = JSONLStream(f)
+            for obj in stream.parse():
+                if isinstance(obj, Fact):
+                    kb_engine.add_fact(obj)
+                    initial_facts.add(obj)
+                elif isinstance(obj, Rule):
+                    kb_engine.add_rule(obj)
+    else:
+        stream = JSONLStream(sys.stdin)
+        for obj in stream.parse():
+            if isinstance(obj, Fact):
+                kb_engine.add_fact(obj)
+                initial_facts.add(obj)
+            elif isinstance(obj, Rule):
+                kb_engine.add_rule(obj)
 
     # Run inference
-    kb.run(max_iterations=max_iter)
+    kb_engine.run(max_iterations=max_iter)
 
     # Output results
     output_stream = JSONLStream()
@@ -78,7 +89,7 @@ def infer(max_iter, incremental):
     if incremental:
         # Only new facts
         new_facts = []
-        for fact in kb.get_facts():
+        for fact in kb_engine.get_facts():
             if fact not in initial_facts:
                 item = {
                     'type': 'fact',
@@ -92,7 +103,7 @@ def infer(max_iter, incremental):
     else:
         # All facts
         all_items = []
-        for fact in kb.get_facts():
+        for fact in kb_engine.get_facts():
             item = {
                 'type': 'fact',
                 'pred': fact.predicate,
@@ -103,7 +114,7 @@ def infer(max_iter, incremental):
                 item['_inferred'] = True
             all_items.append(item)
 
-        for rule in kb.get_rules():
+        for rule in kb_engine.get_rules():
             # Convert conditions and actions to dicts
             conditions = [c.to_dict() for c in rule.conditions]
             actions = [a.to_dict() for a in rule.actions]
@@ -123,17 +134,27 @@ def infer(max_iter, incremental):
 @cli.command()
 @click.argument('pattern')
 @click.option('--min-degree', '-m', type=float, help='Minimum degree')
-def query(pattern, min_degree):
-    """Query facts matching pattern from stdin KB."""
-    kb = FuzzyInfer()
-    stream = JSONLStream(sys.stdin)
+@click.option('--kb', type=click.Path(exists=True), help='KB file path (default: stdin)')
+def query(pattern, min_degree, kb):
+    """Query facts matching pattern from KB (file or stdin)."""
+    kb_engine = FuzzyInfer()
 
-    # Load KB
-    for obj in stream.parse():
-        if isinstance(obj, Fact):
-            kb.add_fact(obj)
-        elif isinstance(obj, Rule):
-            kb.add_rule(obj)
+    # Read from file or stdin and load KB
+    if kb:
+        with open(kb) as f:
+            stream = JSONLStream(f)
+            for obj in stream.parse():
+                if isinstance(obj, Fact):
+                    kb_engine.add_fact(obj)
+                elif isinstance(obj, Rule):
+                    kb_engine.add_rule(obj)
+    else:
+        stream = JSONLStream(sys.stdin)
+        for obj in stream.parse():
+            if isinstance(obj, Fact):
+                kb_engine.add_fact(obj)
+            elif isinstance(obj, Rule):
+                kb_engine.add_rule(obj)
 
     # Parse pattern
     parts = pattern.split()
@@ -141,7 +162,7 @@ def query(pattern, min_degree):
     args = parts[1:] if len(parts) > 1 else None
 
     # Query
-    results = kb.query(predicate, args)
+    results = kb_engine.query(predicate, args)
 
     # Filter by degree
     if min_degree is not None:

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fuzzy-infer"
-version = "0.1.0"
-description = "A Fuzzy Forward-Chaining Production Rule System for Python"
+version = "2.0.0"
+description = "Unix-composable fuzzy logic inference with elegant Pythonic API"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
@@ -78,13 +78,14 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/fuzzy-infer"
-Documentation = "https://fuzzy-infer.readthedocs.io"
-Repository = "https://github.com/yourusername/fuzzy-infer"
-Issues = "https://github.com/yourusername/fuzzy-infer/issues"
+Homepage = "https://github.com/queelius/fuzzy-infer"
+Documentation = "https://queelius.github.io/fuzzy-infer/"
+Repository = "https://github.com/queelius/fuzzy-infer"
+Issues = "https://github.com/queelius/fuzzy-infer/issues"
 
 [project.scripts]
-fuzzy-infer = "fuzzy_infer.cli:app"
+fuzzy-infer = "fuzzy_infer.cli:cli"
+fuzzy = "fuzzy_infer.cli:cli"
 
 [tool.setuptools.packages.find]
 include = ["fuzzy_infer*"]
