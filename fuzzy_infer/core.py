@@ -8,7 +8,7 @@ forward-chaining fuzzy inference with proper type hints and modern Python patter
 import logging
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Dict, Iterator, List, Optional, Set, Tuple, Union
+from typing import Any, Dict, Generator, Iterator, List, Optional, Set, Tuple, Union
 
 from fuzzy_infer.exceptions import (
     DegreeCalculationError,
@@ -84,7 +84,7 @@ class FuzzyInfer:
 
     @classmethod
     @contextmanager
-    def session(cls, **kwargs):
+    def session(cls, **kwargs) -> Generator['FuzzyInfer', None, None]:
         """
         Create a FuzzyInfer session as a context manager.
 

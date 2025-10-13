@@ -529,6 +529,6 @@ for supplier in supply_chain.query("select-supplier"):
 
 ## Next Steps
 
-- Try the [Interactive Demo](../tutorials/demo.ipynb)
+- Try the [Interactive Tutorial](notebook.ipynb)
 - Explore the [API Reference](../api/core.md)
 - Build your own fuzzy inference system!
