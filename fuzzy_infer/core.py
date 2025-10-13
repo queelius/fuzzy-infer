@@ -7,7 +7,8 @@ forward-chaining fuzzy inference with proper type hints and modern Python patter
 
 import logging
 from contextlib import contextmanager
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from dataclasses import dataclass
+from typing import Any, Dict, Iterator, List, Optional, Set, Tuple, Union
 
 from fuzzy_infer.exceptions import (
     DegreeCalculationError,
@@ -16,6 +17,14 @@ from fuzzy_infer.exceptions import (
 from fuzzy_infer.models import Action, Condition, Fact, Rule
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class InferenceResult:
+    """Result of an inference step."""
+    new_facts: List['Fact']
+    fired_rules: List[str]
+    iteration: int
 
 
 class FuzzyInfer:
@@ -469,9 +478,12 @@ class FuzzyInfer:
                 self.facts[key].degree = fact_dict.get("deg", 1.0)
                 logger.debug(f"Modified fact degree: {key} -> {self.facts[key].degree}")
 
-    def run(self) -> "FuzzyInfer":
+    def run(self, max_iterations: Optional[int] = None) -> "FuzzyInfer":
         """
         Execute the forward-chaining inference process.
+
+        Args:
+            max_iterations: Override default max iterations
 
         Returns:
             Self for method chaining
@@ -479,10 +491,11 @@ class FuzzyInfer:
         Raises:
             InferenceError: If maximum iterations exceeded
         """
+        max_iter = max_iterations or self.max_iterations
         self._iteration_count = 0
         facts_before = len(self.facts)
 
-        while self._iteration_count < self.max_iterations:
+        while self._iteration_count < max_iter:
             self._iteration_count += 1
             changed = False
 
@@ -512,9 +525,9 @@ class FuzzyInfer:
             if not changed:
                 break
 
-        if self._iteration_count >= self.max_iterations:
+        if self._iteration_count >= max_iter:
             raise InferenceError(
-                f"Inference did not converge after {self.max_iterations} iterations"
+                f"Inference did not converge after {max_iter} iterations"
             )
 
         facts_after = len(self.facts)
@@ -524,6 +537,94 @@ class FuzzyInfer:
         )
 
         return self
+
+    def run_incremental(self, max_iterations: Optional[int] = None) -> Iterator[InferenceResult]:
+        """Execute inference incrementally, yielding results.
+
+        Args:
+            max_iterations: Override default max iterations
+
+        Yields:
+            InferenceResult for each iteration with new facts
+        """
+        max_iter = max_iterations or self.max_iterations
+        iteration = 0
+
+        while iteration < max_iter:
+            initial_count = len(self.facts)
+            fired_rules = []
+            changed = False
+
+            for rule in self.rules:
+                all_bindings = self._satisfies_conditions(rule.conditions)
+
+                for bindings in all_bindings:
+                    rule_key = (id(rule), tuple(sorted(bindings.items())))
+
+                    if rule_key in self._rule_history:
+                        continue
+
+                    self._rule_history.add(rule_key)
+
+                    for action in rule.actions:
+                        self._apply_action(action, bindings)
+
+                    changed = True
+                    if rule.name:
+                        fired_rules.append(rule.name)
+
+            # Collect new facts
+            current_facts = list(self.facts.values())
+            if len(current_facts) > initial_count:
+                new_facts = current_facts[initial_count:]
+                yield InferenceResult(
+                    new_facts=new_facts,
+                    fired_rules=list(set(fired_rules)),
+                    iteration=iteration
+                )
+            elif not changed:
+                break
+
+            iteration += 1
+
+    def stream_process(self, fact_stream: Iterator[Fact],
+                       window_size: int = 100,
+                       max_iterations_per_window: int = 10) -> Iterator[Fact]:
+        """Process a stream of facts, yielding inferred facts.
+
+        Args:
+            fact_stream: Iterator of input facts
+            window_size: Number of facts to accumulate before inference
+            max_iterations_per_window: Max iterations per window
+
+        Yields:
+            Newly inferred facts
+        """
+        window = []
+
+        for fact in fact_stream:
+            self.add_fact(fact)
+            window.append(fact)
+
+            if len(window) >= window_size:
+                # Run inference on current KB
+                initial_facts = set(self.facts.values())
+                self.run(max_iterations=max_iterations_per_window)
+
+                # Yield new facts
+                for f in self.facts.values():
+                    if f not in initial_facts:
+                        yield f
+
+                window = []
+
+        # Process remaining window
+        if window:
+            initial_facts = set(self.facts.values())
+            self.run(max_iterations=max_iterations_per_window)
+            for f in self.facts.values():
+                if f not in initial_facts:
+                    yield f
 
     def query(
         self, predicate: str, args: Optional[List[Any]] = None, min_degree: float = 0.0

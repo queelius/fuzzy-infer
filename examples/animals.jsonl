@@ -1,0 +1,18 @@
+{"type":"fact","pred":"has-hair","args":["dog"],"deg":1.0}
+{"type":"fact","pred":"has-hair","args":["cat"],"deg":1.0}
+{"type":"fact","pred":"has-feathers","args":["sparrow"],"deg":1.0}
+{"type":"fact","pred":"has-feathers","args":["eagle"],"deg":1.0}
+{"type":"fact","pred":"has-scales","args":["python"],"deg":1.0}
+{"type":"fact","pred":"has-scales","args":["lizard"],"deg":1.0}
+{"type":"fact","pred":"gives-milk","args":["dog"],"deg":0.9}
+{"type":"fact","pred":"gives-milk","args":["cat"],"deg":0.9}
+{"type":"fact","pred":"lays-eggs","args":["sparrow"],"deg":1.0}
+{"type":"fact","pred":"lays-eggs","args":["eagle"],"deg":1.0}
+{"type":"fact","pred":"lays-eggs","args":["python"],"deg":1.0}
+{"type":"fact","pred":"lays-eggs","args":["lizard"],"deg":1.0}
+{"type":"rule","name":"mammals-have-hair","cond":[{"pred":"has-hair","args":["?x"]}],"actions":[{"action":"add","fact":{"pred":"is-mammal","args":["?x"],"deg":0.95}}],"priority":90}
+{"type":"rule","name":"birds-have-feathers","cond":[{"pred":"has-feathers","args":["?x"]}],"actions":[{"action":"add","fact":{"pred":"is-bird","args":["?x"],"deg":0.95}}],"priority":90}
+{"type":"rule","name":"reptiles-have-scales","cond":[{"pred":"has-scales","args":["?x"]}, {"pred":"lays-eggs","args":["?x"]}],"actions":[{"action":"add","fact":{"pred":"is-reptile","args":["?x"],"deg":0.9}}],"priority":85}
+{"type":"rule","name":"mammals-warm-blooded","cond":[{"pred":"is-mammal","args":["?x"]}],"actions":[{"action":"add","fact":{"pred":"warm-blooded","args":["?x"],"deg":1.0}}],"priority":80}
+{"type":"rule","name":"birds-warm-blooded","cond":[{"pred":"is-bird","args":["?x"]}],"actions":[{"action":"add","fact":{"pred":"warm-blooded","args":["?x"],"deg":1.0}}],"priority":80}
+{"type":"rule","name":"reptiles-cold-blooded","cond":[{"pred":"is-reptile","args":["?x"]}],"actions":[{"action":"add","fact":{"pred":"cold-blooded","args":["?x"],"deg":1.0}}],"priority":80}

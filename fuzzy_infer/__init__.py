@@ -1,12 +1,11 @@
 """
-FuzzyInfer: A Fuzzy Forward-Chaining Production Rule System
+FuzzyInfer: Unix-Compliant Fuzzy Inference System
 
-A Python-based production rule system designed for fuzzy inference,
-extending classical forward-chaining systems by incorporating fuzzy logic
-for handling uncertainty and degrees of belief.
+A composable fuzzy logic inference system designed for Unix pipelines.
+Stream-first architecture with JSONL serialization.
 """
 
-from fuzzy_infer.core import FuzzyInfer
+from fuzzy_infer.core import FuzzyInfer, InferenceResult
 from fuzzy_infer.exceptions import (
     FactValidationError,
     FuzzyInferError,
@@ -14,20 +13,57 @@ from fuzzy_infer.exceptions import (
     RuleValidationError,
 )
 from fuzzy_infer.models import Action, Condition, Fact, Rule, RuleBuilder
+from fuzzy_infer.jsonl import JSONLStream, KnowledgeBaseIO, FactItem, RuleItem
 
-__version__ = "0.1.0"
+# Import fluent API components
+from fuzzy_infer.fluent import (
+    FluentKB,
+    FuzzySession,
+    Pipeline,
+    PatternMatcher,
+    FluentRule,
+    FluentQueryResult,
+    fuzzy,
+    when,
+    then,
+    stream_session,
+    FuzzyExpr,
+)
+
+__version__ = "2.0.0"
 __author__ = "FuzzyInfer Contributors"
 __license__ = "MIT"
 
 __all__ = [
-    "Action",
-    "Condition",
-    "Fact",
-    "FactValidationError",
+    # Core
     "FuzzyInfer",
+    "InferenceResult",
+    # Models
+    "Fact",
+    "Rule",
+    "Condition",
+    "Action",
+    "RuleBuilder",
+    # Fluent API
+    "FluentKB",
+    "FuzzySession",
+    "Pipeline",
+    "PatternMatcher",
+    "FluentRule",
+    "FluentQueryResult",
+    "fuzzy",
+    "when",
+    "then",
+    "stream_session",
+    "FuzzyExpr",
+    # JSONL
+    "JSONLStream",
+    "KnowledgeBaseIO",
+    "FactItem",
+    "RuleItem",
+    # Exceptions
     "FuzzyInferError",
     "InferenceError",
-    "Rule",
-    "RuleBuilder",
+    "FactValidationError",
     "RuleValidationError",
 ]

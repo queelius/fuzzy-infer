@@ -1,0 +1,19 @@
+[run]
+source = fuzzy_infer
+omit =
+    fuzzy_infer/fuzzy_ops.py
+    fuzzy_infer/merge.py
+    fuzzy_infer/cli.py
+    fuzzy_infer/cli_old.py
+    */tests/*
+    */test_*.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    @abstractmethod

@@ -170,6 +170,36 @@ class Condition:
             degree_constraint=data.get("deg-pred"),
         )
 
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert to dictionary representation."""
+        if self.or_conditions:
+            return {"or": [c.to_dict() for c in self.or_conditions]}
+        if self.and_conditions:
+            return {"and": [c.to_dict() for c in self.and_conditions]}
+
+        result = {}
+        if self.negated:
+            inner = {}
+            if self.predicate:
+                inner["pred"] = self.predicate
+            if self.args:
+                inner["args"] = self.args
+            if self.degree_var:
+                inner["deg"] = self.degree_var
+            if self.degree_constraint:
+                inner["deg-pred"] = self.degree_constraint
+            return {"not": inner}
+
+        if self.predicate:
+            result["pred"] = self.predicate
+        if self.args:
+            result["args"] = self.args
+        if self.degree_var:
+            result["deg"] = self.degree_var
+        if self.degree_constraint:
+            result["deg-pred"] = self.degree_constraint
+        return result
+
 
 @dataclass
 class Action:
