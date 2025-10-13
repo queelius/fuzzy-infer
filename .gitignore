@@ -56,3 +56,9 @@ temp/
 # Documentation builds
 docs/_build/
 docs/.doctrees/site/
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
