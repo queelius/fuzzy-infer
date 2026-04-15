@@ -1,0 +1,140 @@
+<h2>Design Overview: Fuzzy Inference Explorable</h2>
+<p class="subtitle">Package structure, widget architecture, and post flow</p>
+
+<div class="section">
+  <h3>Package Structure</h3>
+  <div style="font-family:monospace; font-size:0.82rem; line-height:1.8; color:rgba(255,255,255,0.8); background:rgba(0,0,0,0.3); padding:1.2rem; border-radius:8px; overflow-x:auto;">
+    <div>packages/fuzzy-infer/</div>
+    <div>├── src/</div>
+    <div>│   ├── index.ts            <span style="color:#888;">── entry: mounts widgets, scoped IIFE</span></div>
+    <div>│   ├── engine.ts           <span style="color:#888;">── ~100-line fuzzy inference engine</span></div>
+    <div>│   ├── renderer.ts         <span style="color:#888;">── PixiJS decision tree + animations</span></div>
+    <div>│   ├── controls.ts         <span style="color:#888;">── trait toggles, degree sliders, rule slider</span></div>
+    <div>│   ├── widgets/</div>
+    <div>│   │   ├── fact-explorer.ts <span style="color:#888;">── §1 single fact + degree</span></div>
+    <div>│   │   ├── rule-demo.ts    <span style="color:#888;">── §2 one rule firing</span></div>
+    <div>│   │   ├── chain-demo.ts   <span style="color:#888;">── §3 forward chaining stepper</span></div>
+    <div>│   │   └── creature.ts     <span style="color:#888;">── §4-5 full builder + rule slider</span></div>
+    <div>│   ├── data/</div>
+    <div>│   │   ├── rules-10.ts     <span style="color:#888;">── hand-crafted animal KB</span></div>
+    <div>│   │   ├── rules-25.ts     <span style="color:#888;">── tier 1 expanded</span></div>
+    <div>│   │   ├── rules-100.ts    <span style="color:#888;">── tier 2 edge cases</span></div>
+    <div>│   │   └── rules-500.ts    <span style="color:#888;">── tier 3 LLM-generated</span></div>
+    <div>│   └── styles.css          <span style="color:#888;">── widget styling, scoped</span></div>
+    <div>├── post/</div>
+    <div>│   └── index.md            <span style="color:#888;">── Hugo post template w/ inject markers</span></div>
+    <div>├── python/</div>
+    <div>│   └── fuzzy_infer.py      <span style="color:#888;">── standalone ~100-line Python engine</span></div>
+    <div>├── tests/</div>
+    <div>│   ├── engine.test.ts      <span style="color:#888;">── inference logic tests</span></div>
+    <div>│   └── data.test.ts        <span style="color:#888;">── KB tier coherence tests</span></div>
+    <div>├── dist/                   <span style="color:#888;">── built output (index.md w/ injected JS/CSS)</span></div>
+    <div>└── package.json</div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Post Narrative Flow</h3>
+  <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1rem;">
+
+    <div style="display:flex; align-items:stretch; gap:1rem;">
+      <div style="min-width:120px; padding:0.8rem; background:rgba(102,170,255,0.15); border-left:3px solid #6af; border-radius:4px;">
+        <div style="font-weight:600; font-size:0.85rem;">§1 Facts</div>
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">~400 words</div>
+      </div>
+      <div style="flex:1; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem;">
+        "In classical logic, something is true or false. Fuzzy logic adds a dial." Introduce Fact = (predicate, args, degree). Show the Python: <code>Fact('has-hair', ['rex'], 0.85)</code>
+      </div>
+      <div style="min-width:140px; padding:0.8rem; background:rgba(102,255,170,0.1); border:1px solid rgba(102,255,170,0.2); border-radius:4px; font-size:0.8rem;">
+        <strong>fact-explorer</strong><br/>Degree slider, single animated bar
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:stretch; gap:1rem;">
+      <div style="min-width:120px; padding:0.8rem; background:rgba(102,170,255,0.15); border-left:3px solid #6af; border-radius:4px;">
+        <div style="font-weight:600; font-size:0.85rem;">§2 Rules</div>
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">~500 words</div>
+      </div>
+      <div style="flex:1; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem;">
+        If-then with degrees. Show Python rule definition. Explain: condition matches fact, degree propagates through the action. Threshold concept.
+      </div>
+      <div style="min-width:140px; padding:0.8rem; background:rgba(102,255,170,0.1); border:1px solid rgba(102,255,170,0.2); border-radius:4px; font-size:0.8rem;">
+        <strong>rule-demo</strong><br/>Toggle fact, adjust degree, watch rule fire
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:stretch; gap:1rem;">
+      <div style="min-width:120px; padding:0.8rem; background:rgba(102,170,255,0.15); border-left:3px solid #6af; border-radius:4px;">
+        <div style="font-weight:600; font-size:0.85rem;">§3 Chaining</div>
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">~600 words</div>
+      </div>
+      <div style="flex:1; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem;">
+        Rules trigger other rules. Forward chaining loop. Show iteration concept. "The engine keeps going until nothing new is learned."
+      </div>
+      <div style="min-width:140px; padding:0.8rem; background:rgba(102,255,170,0.1); border:1px solid rgba(102,255,170,0.2); border-radius:4px; font-size:0.8rem;">
+        <strong>chain-demo</strong><br/>3-4 rules, step/play through iterations
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:stretch; gap:1rem;">
+      <div style="min-width:120px; padding:0.8rem; background:rgba(102,170,255,0.15); border-left:3px solid #6af; border-radius:4px;">
+        <div style="font-weight:600; font-size:0.85rem;">§4 Classifier</div>
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">~500 words</div>
+      </div>
+      <div style="flex:1; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem;">
+        Full animal classification. Show the Python KB. "Here's the whole thing — 10 rules, classifies zebras, penguins, eagles." Reader plays with the creature builder.
+      </div>
+      <div style="min-width:140px; padding:0.8rem; background:rgba(102,255,170,0.1); border:1px solid rgba(102,255,170,0.2); border-radius:4px; font-size:0.8rem;">
+        <strong>creature-builder</strong><br/>Trait toggles + decision tree
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:stretch; gap:1rem;">
+      <div style="min-width:120px; padding:0.8rem; background:rgba(255,170,85,0.15); border-left:3px solid #fa5; border-radius:4px;">
+        <div style="font-weight:600; font-size:0.85rem;">§5 LLM Scale</div>
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">~700 words</div>
+      </div>
+      <div style="flex:1; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem;">
+        "But 10 rules can't tell a pangolin from an armadillo." The GOFAI critique. Then: "What if an LLM writes the rules?" Show the generation prompt. Introduce tiered slider.
+      </div>
+      <div style="min-width:140px; padding:0.8rem; background:rgba(255,170,85,0.1); border:1px solid rgba(255,170,85,0.2); border-radius:4px; font-size:0.8rem;">
+        <strong>creature-builder</strong><br/>+ rule-count slider (10→500)
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:stretch; gap:1rem;">
+      <div style="min-width:120px; padding:0.8rem; background:rgba(255,170,85,0.15); border-left:3px solid #fa5; border-radius:4px;">
+        <div style="font-weight:600; font-size:0.85rem;">§6 Reflection</div>
+        <div style="font-size:0.75rem; color:rgba(255,255,255,0.5);">~400 words</div>
+      </div>
+      <div style="flex:1; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem;">
+        Why this matters. Interpretability — you can read every rule. Debugging — trace exactly why "zebra" was concluded. Neural-symbolic bridge. Link to fuzzy-infer library.
+      </div>
+      <div style="min-width:140px; padding:0.8rem; background:rgba(255,255,255,0.05); border:1px dashed rgba(255,255,255,0.15); border-radius:4px; font-size:0.8rem; color:rgba(255,255,255,0.4);">
+        <em>prose only</em>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section" style="margin-top:1.5rem;">
+  <h3>Dual-Language Approach</h3>
+  <div style="display:flex; gap:1rem; margin-top:0.8rem;">
+    <div style="flex:1; padding:1rem; background:rgba(102,170,255,0.08); border:1px solid rgba(102,170,255,0.2); border-radius:8px;">
+      <div style="font-weight:600; margin-bottom:0.5rem;">Python in prose</div>
+      <div style="font-size:0.85rem; color:rgba(255,255,255,0.7);">
+        Fenced code blocks showing the ~100-line engine. Readable, familiar syntax. "Here's the entire inference engine" moment. Lives in <code>python/fuzzy_infer.py</code> in the package.
+      </div>
+    </div>
+    <div style="flex:1; padding:1rem; background:rgba(102,255,170,0.08); border:1px solid rgba(102,255,170,0.2); border-radius:8px;">
+      <div style="font-weight:600; margin-bottom:0.5rem;">TypeScript in browser</div>
+      <div style="font-size:0.85rem; color:rgba(255,255,255,0.7);">
+        Same algorithm, bundled by esbuild into IIFE. Powers the PixiJS widgets. Reader never sees it unless they view source. Lives in <code>src/engine.ts</code>.
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:0.8rem; padding:0.8rem; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.85rem; color:rgba(255,255,255,0.6);">
+    Both engines implement the same core: fact storage (predicate, args, degree), pattern matching with ?variables, forward chaining loop, fuzzy-OR for duplicates. Tests verify parity.
+  </div>
+</div>

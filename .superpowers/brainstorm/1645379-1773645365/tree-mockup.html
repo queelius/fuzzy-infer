@@ -1,0 +1,248 @@
+<h2>PixiJS Decision Tree — Visual Mockup</h2>
+<p class="subtitle">How the creature builder widget would look with ~10 rules active</p>
+
+<div style="display:flex; gap:1.5rem; margin-top:1.5rem; flex-wrap:wrap;">
+
+  <!-- Main tree mockup -->
+  <div style="flex:2; min-width:500px;">
+    <div style="background:rgba(0,0,0,0.4); border-radius:12px; padding:1.5rem; border:1px solid rgba(255,255,255,0.08);">
+      <div style="text-align:center; font-size:0.75rem; color:rgba(255,255,255,0.3); margin-bottom:1rem;">PIXI.JS CANVAS</div>
+
+      <!-- Tree visualization -->
+      <svg viewBox="0 0 600 480" style="width:100%; height:auto;">
+        <defs>
+          <!-- Glow filter for active nodes -->
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow-strong">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <!-- Animated pulse -->
+          <radialGradient id="pulse-green" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" style="stop-color:#4ade80;stop-opacity:0.4"/>
+            <stop offset="100%" style="stop-color:#4ade80;stop-opacity:0"/>
+          </radialGradient>
+          <radialGradient id="pulse-amber" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:0.3"/>
+            <stop offset="100%" style="stop-color:#fbbf24;stop-opacity:0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Layer labels -->
+        <text x="12" y="30" fill="rgba(255,255,255,0.2)" font-size="10" font-family="monospace">TRAITS (input facts)</text>
+        <text x="12" y="175" fill="rgba(255,255,255,0.2)" font-size="10" font-family="monospace">RULES</text>
+        <text x="12" y="300" fill="rgba(255,255,255,0.2)" font-size="10" font-family="monospace">CLASSIFICATIONS</text>
+        <text x="12" y="420" fill="rgba(255,255,255,0.2)" font-size="10" font-family="monospace">SPECIES</text>
+
+        <!-- === EDGES (drawn first, behind nodes) === -->
+        <!-- has-hair → mammal-rule -->
+        <line x1="110" y1="65" x2="200" y2="170" stroke="rgba(74,222,128,0.4)" stroke-width="2"/>
+        <!-- has-feathers → bird-rule -->
+        <line x1="230" y1="65" x2="350" y2="170" stroke="rgba(100,100,100,0.3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <!-- eats-meat → carnivore-rule -->
+        <line x1="350" y1="65" x2="200" y2="195" stroke="rgba(74,222,128,0.3)" stroke-width="2"/>
+        <!-- has-claws → carnivore-rule -->
+        <line x1="470" y1="65" x2="220" y2="195" stroke="rgba(74,222,128,0.3)" stroke-width="2"/>
+        <!-- has-hooves → ungulate-rule -->
+        <line x1="530" y1="65" x2="420" y2="195" stroke="rgba(100,100,100,0.3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <!-- has-stripes (not shown as separate, feeds into zebra-rule) -->
+
+        <!-- mammal-rule → is-mammal -->
+        <line x1="200" y1="210" x2="150" y2="295" stroke="rgba(74,222,128,0.5)" stroke-width="2">
+          <animate attributeName="stroke-opacity" values="0.5;0.9;0.5" dur="2s" repeatCount="indefinite"/>
+        </line>
+        <!-- carnivore-rule → is-carnivore -->
+        <line x1="210" y1="210" x2="300" y2="295" stroke="rgba(74,222,128,0.4)" stroke-width="2"/>
+        <!-- bird-rule → is-bird -->
+        <line x1="350" y1="210" x2="450" y2="295" stroke="rgba(100,100,100,0.2)" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+        <!-- is-mammal + is-carnivore → tiger-rule -->
+        <line x1="150" y1="325" x2="230" y2="395" stroke="rgba(74,222,128,0.4)" stroke-width="2"/>
+        <line x1="300" y1="325" x2="250" y2="395" stroke="rgba(74,222,128,0.4)" stroke-width="2"/>
+
+        <!-- === TRAIT NODES (top row) === -->
+        <!-- has-hair: active, degree 0.85 -->
+        <rect x="55" y="40" width="110" height="36" rx="8" fill="rgba(74,222,128,0.25)" stroke="#4ade80" stroke-width="1.5" filter="url(#glow)"/>
+        <text x="110" y="56" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="600" font-family="monospace">has-hair</text>
+        <text x="110" y="70" text-anchor="middle" fill="rgba(74,222,128,0.7)" font-size="9" font-family="monospace">0.85</text>
+
+        <!-- has-feathers: inactive -->
+        <rect x="185" y="40" width="110" height="36" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <text x="240" y="56" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="11" font-family="monospace">has-feathers</text>
+        <text x="240" y="70" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="9" font-family="monospace">0.00</text>
+
+        <!-- eats-meat: active, degree 0.70 -->
+        <rect x="310" y="40" width="110" height="36" rx="8" fill="rgba(74,222,128,0.18)" stroke="rgba(74,222,128,0.6)" stroke-width="1.5"/>
+        <text x="365" y="56" text-anchor="middle" fill="rgba(74,222,128,0.85)" font-size="11" font-weight="600" font-family="monospace">eats-meat</text>
+        <text x="365" y="70" text-anchor="middle" fill="rgba(74,222,128,0.5)" font-size="9" font-family="monospace">0.70</text>
+
+        <!-- has-claws: active, degree 0.90 -->
+        <rect x="435" y="40" width="100" height="36" rx="8" fill="rgba(74,222,128,0.28)" stroke="#4ade80" stroke-width="1.5" filter="url(#glow)"/>
+        <text x="485" y="56" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="600" font-family="monospace">has-claws</text>
+        <text x="485" y="70" text-anchor="middle" fill="rgba(74,222,128,0.7)" font-size="9" font-family="monospace">0.90</text>
+
+        <!-- has-hooves: inactive -->
+        <rect x="545" y="40" width="45" height="36" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <text x="567" y="62" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="8" font-family="monospace">...</text>
+
+        <!-- === RULE NODES (middle row) — diamond shapes === -->
+        <!-- mammal-rule: firing -->
+        <g filter="url(#glow)">
+          <polygon points="200,170 230,190 200,210 170,190" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="200" y="194" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="600" font-family="monospace">mammal</text>
+        </g>
+        <!-- Animated pulse on mammal rule -->
+        <circle cx="200" cy="190" r="20" fill="url(#pulse-amber)">
+          <animate attributeName="r" values="15;25;15" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="1;0;1" dur="2s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- bird-rule: not firing -->
+        <polygon points="350,170 380,190 350,210 320,190" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+        <text x="350" y="194" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="9" font-family="monospace">bird</text>
+
+        <!-- ungulate-rule: not firing -->
+        <polygon points="420,180 445,195 420,210 395,195" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+        <text x="420" y="199" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="8" font-family="monospace">ungulate</text>
+
+        <!-- === CLASSIFICATION NODES (third row) === -->
+        <!-- is-mammal: active, degree 0.85 -->
+        <rect x="90" y="290" width="120" height="40" rx="10" fill="rgba(74,222,128,0.2)" stroke="#4ade80" stroke-width="2" filter="url(#glow)"/>
+        <text x="150" y="308" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="700" font-family="monospace">is-mammal</text>
+        <text x="150" y="323" text-anchor="middle" fill="rgba(74,222,128,0.6)" font-size="10" font-family="monospace">0.85</text>
+
+        <!-- is-carnivore: active, degree 0.70 -->
+        <rect x="240" y="290" width="130" height="40" rx="10" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.5)" stroke-width="1.5"/>
+        <text x="305" y="308" text-anchor="middle" fill="rgba(74,222,128,0.8)" font-size="12" font-weight="600" font-family="monospace">is-carnivore</text>
+        <text x="305" y="323" text-anchor="middle" fill="rgba(74,222,128,0.5)" font-size="10" font-family="monospace">0.70</text>
+
+        <!-- is-bird: inactive -->
+        <rect x="400" y="290" width="100" height="40" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <text x="450" y="308" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="12" font-family="monospace">is-bird</text>
+        <text x="450" y="323" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="10" font-family="monospace">0.00</text>
+
+        <!-- === SPECIES NODE (bottom) === -->
+        <!-- tiger: result, high confidence -->
+        <rect x="175" y="385" width="150" height="50" rx="12" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="2.5" filter="url(#glow-strong)"/>
+        <text x="250" y="407" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="700" font-family="monospace">tiger</text>
+        <text x="250" y="425" text-anchor="middle" fill="rgba(251,191,36,0.6)" font-size="11" font-family="monospace">confidence: 0.63</text>
+
+        <!-- Particle traveling along edge (animated) -->
+        <circle r="3" fill="#4ade80" filter="url(#glow)">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M200,210 Q175,252 150,295"/>
+        </circle>
+        <circle r="2.5" fill="#fbbf24" filter="url(#glow)">
+          <animateMotion dur="2.5s" repeatCount="indefinite" begin="1s" path="M150,325 Q190,360 230,395"/>
+        </circle>
+
+      </svg>
+    </div>
+  </div>
+
+  <!-- Controls panel mockup -->
+  <div style="flex:1; min-width:220px;">
+    <div style="background:rgba(255,255,255,0.03); border-radius:12px; padding:1.2rem; border:1px solid rgba(255,255,255,0.08);">
+      <div style="font-weight:600; font-size:0.9rem; margin-bottom:1rem;">Trait Toggles</div>
+
+      <!-- Toggle items -->
+      <div style="display:flex; flex-direction:column; gap:0.6rem;">
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(74,222,128,0.1); border-radius:6px; border:1px solid rgba(74,222,128,0.2);">
+          <div style="width:14px; height:14px; border-radius:3px; background:#4ade80;"></div>
+          <span style="font-size:0.82rem; flex:1;">has-hair</span>
+          <span style="font-size:0.75rem; color:rgba(74,222,128,0.7); font-family:monospace;">0.85</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(255,255,255,0.02); border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+          <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);"></div>
+          <span style="font-size:0.82rem; flex:1; color:rgba(255,255,255,0.4);">has-feathers</span>
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.2); font-family:monospace;">0.00</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(74,222,128,0.08); border-radius:6px; border:1px solid rgba(74,222,128,0.15);">
+          <div style="width:14px; height:14px; border-radius:3px; background:rgba(74,222,128,0.7);"></div>
+          <span style="font-size:0.82rem; flex:1;">eats-meat</span>
+          <span style="font-size:0.75rem; color:rgba(74,222,128,0.5); font-family:monospace;">0.70</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(74,222,128,0.1); border-radius:6px; border:1px solid rgba(74,222,128,0.2);">
+          <div style="width:14px; height:14px; border-radius:3px; background:#4ade80;"></div>
+          <span style="font-size:0.82rem; flex:1;">has-claws</span>
+          <span style="font-size:0.75rem; color:rgba(74,222,128,0.7); font-family:monospace;">0.90</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(255,255,255,0.02); border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+          <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);"></div>
+          <span style="font-size:0.82rem; flex:1; color:rgba(255,255,255,0.4);">has-hooves</span>
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.2); font-family:monospace;">0.00</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(255,255,255,0.02); border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+          <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);"></div>
+          <span style="font-size:0.82rem; flex:1; color:rgba(255,255,255,0.4);">has-stripes</span>
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.2); font-family:monospace;">0.00</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; background:rgba(255,255,255,0.02); border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+          <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);"></div>
+          <span style="font-size:0.82rem; flex:1; color:rgba(255,255,255,0.4);">lays-eggs</span>
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.2); font-family:monospace;">0.00</span>
+        </div>
+      </div>
+
+      <!-- Degree slider example -->
+      <div style="margin-top:1.2rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">
+        <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); margin-bottom:0.4rem;">Selected: <span style="color:#4ade80;">has-hair</span></div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.3);">0</span>
+          <div style="flex:1; height:6px; background:rgba(255,255,255,0.08); border-radius:3px; position:relative;">
+            <div style="width:85%; height:100%; background:linear-gradient(90deg,rgba(74,222,128,0.3),#4ade80); border-radius:3px;"></div>
+            <div style="position:absolute; top:-4px; left:83%; width:14px; height:14px; background:#4ade80; border-radius:50%; border:2px solid rgba(0,0,0,0.5);"></div>
+          </div>
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.3);">1</span>
+        </div>
+      </div>
+
+      <!-- Rule count slider (§5) -->
+      <div style="margin-top:1.2rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">
+        <div style="font-size:0.8rem; color:rgba(255,170,85,0.7); margin-bottom:0.4rem;">Rule Count</div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <span style="font-size:0.7rem; color:rgba(255,255,255,0.3); font-family:monospace;">10</span>
+          <div style="flex:1; height:6px; background:rgba(255,255,255,0.08); border-radius:3px; position:relative;">
+            <div style="width:5%; height:100%; background:linear-gradient(90deg,rgba(255,170,85,0.3),#fa5); border-radius:3px;"></div>
+            <div style="position:absolute; top:-4px; left:3%; width:14px; height:14px; background:#fa5; border-radius:50%; border:2px solid rgba(0,0,0,0.5);"></div>
+          </div>
+          <span style="font-size:0.7rem; color:rgba(255,255,255,0.3); font-family:monospace;">500</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:0.3rem;">
+          <span style="font-size:0.65rem; color:rgba(255,170,85,0.5);">hand-crafted</span>
+          <span style="font-size:0.65rem; color:rgba(255,170,85,0.3);">LLM-generated</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div style="margin-top:1rem; padding:0.8rem; background:rgba(255,255,255,0.02); border-radius:8px; font-size:0.75rem; color:rgba(255,255,255,0.4);">
+      <div style="margin-bottom:0.4rem; font-weight:600; color:rgba(255,255,255,0.5);">Legend</div>
+      <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.3rem;">
+        <div style="width:20px; height:12px; border-radius:3px; background:rgba(74,222,128,0.25); border:1px solid #4ade80;"></div>
+        Active fact (bright = high degree)
+      </div>
+      <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.3rem;">
+        <div style="width:20px; height:12px; border-radius:3px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.15);"></div>
+        Inactive fact
+      </div>
+      <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.3rem;">
+        <svg width="20" height="12"><polygon points="10,1 19,6 10,11 1,6" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1"/></svg>
+        Rule (fires when conditions met)
+      </div>
+      <div style="display:flex; align-items:center; gap:0.4rem;">
+        <div style="width:4px; height:4px; border-radius:50%; background:#4ade80; box-shadow:0 0 4px #4ade80;"></div>
+        Inference pulse (degree flowing)
+      </div>
+    </div>
+  </div>
+
+</div>
